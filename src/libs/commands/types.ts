@@ -17,9 +17,9 @@ export type AnyResult<D = unknown, E = unknown> =
 /** 命令失败的可能来源：Rust 侧的 `CommandError`，或 IPC 传输层的 `Error` */
 export type CommandFailure<Z extends AnyResult> = ErrData<Z> | Error;
 /** 任意命令函数：`never[]` 表示"任意参数"，任何函数都能赋值给它，又不必引入 `any` */
-export type AnyFn = (...args: never[]) => Promise<AnyResult>;
-/** 从命令函数推导其结算结果的类型 */
-export type FnResult<F extends AnyFn> = Awaited<ReturnType<F>>;
+export type AnyFn = (...args: never[]) => Promise<unknown>;
+/** 从 Throw 模式的原始命令函数推导其结算结果：成功值包成 ok 信封，失败统一归一化为 `CommandError` */
+export type FnResult<F extends AnyFn> = AnyResult<Awaited<ReturnType<F>>, CommandError>;
 /** 取结果的 `ok` 分支数据类型 */
 export type OkData<Z extends AnyResult> = Extract<Z, { status: "ok" }>["data"];
 /** 取结果的 `error` 分支类型 */

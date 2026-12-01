@@ -79,8 +79,14 @@ export class EnhancedCommand<R extends AnyResult> implements PromiseLike<R> {
 
 /** 把 bindings 里的原始命令包成 EnhancedCommand */
 export function wrapFn<F extends AnyFn>(fn: F): WrappedFn<F> {
+  // Throw 模式的原始命令：成功值包成 ok 信封，rejection（含 Rust 错误与 IPC 传输错误）归一化到 error 分支
   return ((...args: Parameters<F>) =>
-    new EnhancedCommand(fn(...args) as Promise<FnResult<F>>)) as WrappedFn<F>;
+    new EnhancedCommand(
+      (fn(...args) as Promise<unknown>).then(
+        (data) => ({ status: "ok", data }),
+        (error) => ({ status: "error", error }),
+      ) as Promise<FnResult<F>>,
+    )) as WrappedFn<F>;
 }
 
 /** 统一的失败上报：Tauri 内写入日志文件，其它环境（如单元测试）退回控制台，且永不抛错 */
