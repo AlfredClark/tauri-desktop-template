@@ -81,10 +81,9 @@ tauri-desktop-template/
 ├── .github/workflows/              # ci.yml（质量门禁）、release.yml（打包发布）
 ├── Cargo.toml                      # 虚拟工作区 + 全局 lints / profile
 ├── package.json                    # 脚本、前端依赖与路径别名（imports 字段）
-├── svelte.config.ts                # adapter-static 与 Svelte 预处理器配置
-├── vite.config.ts                  # Vite + SvelteKit + Tailwind + Paraglide 插件，固定端口 1420
+├── vite.config.ts                  # Vite + SvelteKit（含 kit 配置：adapter-static 与预处理器）+ Tailwind + Paraglide 插件，固定端口 1420
 ├── vitest.config.ts                # 单元测试配置（复用 sveltekit() 插件；别名由 package.json imports 提供）
-├── tsconfig.json                   # 继承 .svelte-kit 生成配置与 tsconfig.aliases.json，TS 严格检查选项
+├── tsconfig.json                   # 继承 $app/tsconfig 与 tsconfig.aliases.json，TS 严格检查选项
 ├── tsconfig.aliases.json           # # 别名的 TS 侧镜像（权威在 package.json imports；check:sync 校验一致）
 └── AGENTS.md                       # 常驻开发规范（自动加载入口）
 ```
@@ -108,7 +107,7 @@ Svelte 组件 → libs/commands（链式 API）→ commands/（Rust 薄封装）
 
 ## 路径别名与配置唯一来源
 
-- 路径别名（`#assets` / `#components` / `#libs`）唯一来源是 `package.json` 的 `imports` 字段（Node subpath imports，Vite / Vitest 原生解析）；TS 检查器（tsc / svelte-check）读 `tsconfig.aliases.json` 的只读镜像 `paths`（TS 对 imports 映射目标按 Node 语义不做隐式扩展名补全），由 `scripts/check-version-sync.ts` 在 `pnpm check` 中校验一致；不写入 `svelte.config.ts` / `vite.config.ts`（SvelteKit 已弃用 `kit.alias`，勿再启用）。
+- 路径别名（`#assets` / `#components` / `#libs`）唯一来源是 `package.json` 的 `imports` 字段（Node subpath imports，Vite / Vitest 原生解析）；TS 检查器（tsc / svelte-check）读 `tsconfig.aliases.json` 的只读镜像 `paths`（TS 对 imports 映射目标按 Node 语义不做隐式扩展名补全），由 `scripts/check-version-sync.ts` 在 `pnpm check` 中校验一致；不写入 `vite.config.ts`（SvelteKit 已弃用 `kit.alias`，勿再启用）。
 - `components.json` 的 `aliases.*` 必须与别名表写法一致（`aliases.hooks` 即 `#libs/hooks`）——CLI 生成的组件按其值发 import，改别名时两处同步，避免漂移。
 - Paraglide 编译选项唯一来源是 `src/libs/i18n/project.inlang/paraglide.config.ts`（CLI 与 vite 插件都读它），禁止往 `package.json` / `vite.config.ts` 各写一份。
 - 新增外部 URL 必须同步更新 `capabilities/*.json` 与 `tauri.conf.json` 的 CSP（`updater` 下载端点由 Rust 侧发起，不受 WebView CSP 约束，无需同步 CSP）。

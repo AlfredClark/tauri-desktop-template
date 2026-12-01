@@ -99,17 +99,17 @@ pnpm format → pnpm validate → 自查安全红线 → 汇报修改结果 → 
 
 ## 禁令速查
 
-| 禁止                                                                     | 正确做法                                                                     |
-| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| 组件内裸 `invoke`                                                        | 走 `libs/commands` 链式 API（`.value() / .result() / .success()/.failed()`） |
-| 手改 `bindings.ts` / `paraglide/`                                        | 改 Rust 后 `cargo test` 重生成；改文案后 `i18n:compile`                      |
-| 改完文案不跑 `i18n:compile`                                              | 必跑，否则 `build` / CI 失败                                                 |
-| 往 `svelte.config.ts` / `vite.config.ts` 复制别名，或复制 Paraglide 参数 | 各认唯一来源：`package.json` 的 `imports` / `paraglide.config.ts`            |
-| TSDoc 里写代码示例 / 描述以英文小写开头                                  | 示例放 `//` 注释块；描述用中文开头                                           |
-| 提交前不跑 `pnpm format` + `pnpm validate`                               | 全绿再推；钩子只看暂存文件                                                   |
-| `shadcn-svelte add` 遇到覆写提示一路回车                                 | 逐项拒绝覆写，事后 `git diff` 回退无关文件                                   |
-| 密钥 / Token 进仓库，硬编码 URL / 密钥 / 本地绝对路径                    | 只走环境变量；外部 URL 同步 capabilities + CSP                               |
-| 裸 `pnpm update` / `cargo update`                                        | 走 `pnpm update:frontend \| update:backend \| update:all`                    |
+| 禁止                                                  | 正确做法                                                                     |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 组件内裸 `invoke`                                     | 走 `libs/commands` 链式 API（`.value() / .result() / .success()/.failed()`） |
+| 手改 `bindings.ts` / `paraglide/`                     | 改 Rust 后 `cargo test` 重生成；改文案后 `i18n:compile`                      |
+| 改完文案不跑 `i18n:compile`                           | 必跑，否则 `build` / CI 失败                                                 |
+| 往 `vite.config.ts` 复制别名，或复制 Paraglide 参数   | 各认唯一来源：`package.json` 的 `imports` / `paraglide.config.ts`            |
+| TSDoc 里写代码示例 / 描述以英文小写开头               | 示例放 `//` 注释块；描述用中文开头                                           |
+| 提交前不跑 `pnpm format` + `pnpm validate`            | 全绿再推；钩子只看暂存文件                                                   |
+| `shadcn-svelte add` 遇到覆写提示一路回车              | 逐项拒绝覆写，事后 `git diff` 回退无关文件                                   |
+| 密钥 / Token 进仓库，硬编码 URL / 密钥 / 本地绝对路径 | 只走环境变量；外部 URL 同步 capabilities + CSP                               |
+| 裸 `pnpm update` / `cargo update`                     | 走 `pnpm update:frontend \| update:backend \| update:all`                    |
 
 ---
 

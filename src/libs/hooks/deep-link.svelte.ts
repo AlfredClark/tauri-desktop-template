@@ -11,6 +11,7 @@ import { SvelteMap } from "svelte/reactivity";
 import type { UnlistenFn } from "@tauri-apps/api/event";
 import { reportCommandFailure } from "#libs/commands/cores";
 import { m } from "#libs/i18n/paraglide/messages";
+import { toPathname, type NavTabPath } from "#libs/navigation/nav-tabs";
 import { toast } from "#libs/utils/toast";
 
 /** 模板占位 scheme，二次开发按需自定义（同步文件头列出三处 touch 点） */
@@ -34,7 +35,7 @@ export function isDeepLink(url: string): boolean {
 }
 
 /** 深链映射到应用内路由；未知路径回落 `null`（停留并提示） */
-export function routeForUrl(url: string): "/" | "/about" | "/settings" | null {
+export function routeForUrl(url: string): NavTabPath | null {
   if (!isDeepLink(url)) {
     return null;
   }
@@ -83,7 +84,7 @@ export function handleDeepLinkUrl(url: string): void {
     return;
   }
   toast.info(m.deep_link_opened());
-  void goto(resolve(route));
+  void goto(resolve(toPathname(route)));
 }
 
 /** 注册三路深链入口，返回统一的取消订阅；浏览器预览无运行时则抛错，由调用方降级 */

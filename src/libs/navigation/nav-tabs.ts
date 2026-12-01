@@ -16,8 +16,27 @@ export const NAV_TABS = [
 /** 单个导航标签 */
 export type NavTab = (typeof NAV_TABS)[number];
 
-/** 已登记的页面路径，`resolve()` 需要具体的路由字面量而非 `string` */
+/**
+ * 已登记的页面路径（URL 形态，与 `page.url.pathname` 比对用）；调 SvelteKit `resolve()` 时须经
+ * `toPathname` 转 Pathname 形态
+ */
 export type NavTabPath = NavTab["path"];
+
+/**
+ * 注册表 `path` 转 SvelteKit `resolve()` 的入参：Kit 3 把带前导 `/` 的字符串当作路由 ID 校验（如
+ * `/(main)/settings`），`"/settings"` 会报类型错；pathname 形态不带前导 `/`，
+ * 根路径对应用空串（`resolve("")` 即 `"/"`）。
+ */
+export function toPathname(path: NavTabPath): "" | "about" | "settings" {
+  switch (path) {
+    case "/":
+      return "";
+    case "/about":
+      return "about";
+    case "/settings":
+      return "settings";
+  }
+}
 
 /** 按路径匹配标签，未命中返回 `undefined`（子页面等不选中任何标签） */
 export function resolveNavTab(pathname: string): NavTab | undefined {

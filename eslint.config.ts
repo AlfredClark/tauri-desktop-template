@@ -6,7 +6,11 @@ import { defineConfig, globalIgnores, includeIgnoreFile } from "eslint/config";
 import globals from "globals";
 import svelteParser from "svelte-eslint-parser";
 import ts from "typescript-eslint";
-import svelteConfig from "./svelte.config.js";
+import { loadConfig } from "@sveltejs/load-config";
+
+// loadConfig 可能返回 FailedConfig（仅有 error，无 config 字段）或 undefined（未找到配置），先收窄再取 config
+const loaded = await loadConfig("./", { traverse: false });
+const svelteConfig = loaded && "config" in loaded ? loaded.config : undefined;
 
 const gitignorePath = fileURLToPath(new URL("./.gitignore", import.meta.url));
 
