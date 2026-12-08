@@ -18,5 +18,8 @@
     {/each}
   </div>
   <h1 class="text-2xl font-medium">{appName}</h1>
-  <p class="max-w-md text-sm text-muted-foreground">{m.page_home_intro()}</p>
+  <p class="max-w-md text-sm text-muted-foreground">
+    <span class="block">{m.page_home_intro_title()}</span>
+    <span class="block">{m.page_home_intro_description()}</span>
+  </p>
 </div>

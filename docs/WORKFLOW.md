@@ -58,6 +58,7 @@ pnpm release                       # bumpp 联动升级三处版本号（package
 
 - `paraglide/` 生成物已忽略提交，禁止编辑；禁止从外部导入其内部文件。
 - `project.inlang/paraglide.config.ts` 与 `settings.json` 已被该目录 `.gitignore` 放行，直接 `git add` 即可，无需 `git add -f`。
+- 文案标点：陈述句/简介/`description`/`label`/`toast`/按钮默认不带结尾 `。/.`；疑问 `?/？`、感叹 `!/！`、进行中/占位 `…`（如加载中、搜索占位）属例外，新增例外需在 PR 注明理由；`en` 与 `zh-CN` 同改同源，占位符（如 `{language}`）原样保留。
 - 语言数据流（持久化、水合、切换时序）见 `docs/ARCHITECTURE.md` 的「设计不变量与原因 → 语言数据流」。
 
 ---
