@@ -80,7 +80,7 @@ jobs:
         uses: pnpm/setup@v3
         with:
           # pnpm 版本唯一来源是 package.json 的 packageManager，不在此重复声明 version
-          runtime: node@26
+          runtime: node@26.15.0
           cache: true
 
       - name: I18n
