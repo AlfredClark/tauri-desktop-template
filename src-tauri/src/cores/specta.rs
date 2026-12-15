@@ -9,8 +9,12 @@ pub fn init_builder() -> Builder<tauri::Wry> {
 }
 
 /// 挂载事件系统；命令处理器由 `lib.rs` 的 `invoke_handler` 挂载
-pub fn setup(app: &tauri::App, builder: &Builder<tauri::Wry>) {
-    builder.mount_events(app);
+pub fn setup(
+    app: &tauri::App,
+    builder: &Builder<tauri::Wry>,
+) -> Result<(), tauri_specta::MountEventsError> {
+    builder.mount_events(app)?;
+    Ok(())
 }
 
 #[cfg(test)]

@@ -41,7 +41,7 @@ pub fn run() {
         .with_shortcut()
         .invoke_handler(specta_builder.invoke_handler())
         .setup(move |app| {
-            cores::setup(app, &specta_builder);
+            cores::setup(app, &specta_builder)?;
             plugins::setup(app);
             Ok(())
         })

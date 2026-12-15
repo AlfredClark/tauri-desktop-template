@@ -23,8 +23,8 @@ updater) out of the box.
 
 ## Features
 
-1. **Type-safe command chain (tauri-specta)** — Rust `#[tauri::command]` +
-   `#[specta::specta]` exports types into `src/libs/commands/bindings.ts` (generated, never
+1. **Type-safe command chain (tauri-specta)** — Rust `#[tauri::command]` commands registered by
+   `collect_commands!` export types into `src/libs/commands/bindings.ts` (generated, never
    hand-edited). Frontend calls go through the chained API in `src/libs/commands` only —
    no bare `invoke` in components:
    - Read value with fallback: `commands.getConfig().value(fallback)`
@@ -78,12 +78,12 @@ updater) out of the box.
 | i18n            | Paraglide (frontend) + rust-i18n (backend)                                                                                                                                | `src/libs/i18n/messages/*.json` + `src-tauri/locales/*.yml`                                                                                                       |
 | Backend         | Tauri v2 + Rust (edition 2024, pinned toolchain in `rust-toolchain.toml`)                                                                                                 | `commands/` thin wrappers (by call domain), `features/` per-business logic (runtime allowed), `cores/` shared abilities                                           |
 | Backend plugins | `opener` / `store` / `log` / `os` / `updater` / `autostart` / `window-state` / `system-fonts` / `single-instance` / `deep-link` / `clipboard-manager` / `global-shortcut` | `updater` / `autostart` / `window-state` / `single-instance` / `deep-link` / `global-shortcut` desktop only (`global-shortcut` Rust-side only, no frontend calls) |
-| Quality         | TypeScript strict + `svelte-check`, ESLint + Prettier, vitest, pnpm                                                                                                       | Node `>= 24`, `pnpm-lock.yaml` + `Cargo.lock` committed                                                                                                           |
+| Quality         | TypeScript strict + `svelte-check`, ESLint + Prettier, vitest, pnpm                                                                                                       | Node `>= 26` (exact version in `.node-version`), `pnpm-lock.yaml` + `Cargo.lock` committed                                                                        |
 | Release         | GitHub Actions (`ci.yml` / `release.yml`) + Tauri bundler                                                                                                                 | Version triplet kept in sync (see below)                                                                                                                          |
 
 ## Quickstart
 
-Prerequisites: Node `>= 24`, `pnpm@12.18.0`, Rust toolchain from `rust-toolchain.toml`.
+Prerequisites: Node `>= 26` (exact version in `.node-version`), pnpm version from `package.json` `packageManager`, Rust toolchain from `rust-toolchain.toml`.
 
 ```bash
 pnpm install --frozen-lockfile   # install deps (never npm / yarn)
@@ -138,7 +138,7 @@ Backend `config.json` (via `tauri-plugin-store`, `cores/config.rs`) holds the du
 ## Workflows
 
 **Add/change a command:** with a matching business, `features/<name>.rs` implements it (declare in `features/mod.rs`); pure shared needs call `cores/` directly →
-`commands/<name>.rs` thin wrapper (`CommandResult` + both attributes + `collect_commands!`) →
+`commands/<name>.rs` thin wrapper (`CommandResult` + `#[tauri::command]` + `collect_commands!`) →
 `cargo test` regenerates `bindings.ts` → frontend chained-API call → joint debug. Never
 hand-edit `bindings.ts`.
 

@@ -21,8 +21,8 @@
 
 ## 功能特性
 
-1. **类型安全命令链（tauri-specta）** — Rust 侧 `#[tauri::command]` +
-   `#[specta::specta]` 导出类型到 `src/libs/commands/bindings.ts`（生成物，禁止手改）。
+1. **类型安全命令链（tauri-specta）** — Rust 侧经 `collect_commands!` 注册的 `#[tauri::command]`
+   导出类型到 `src/libs/commands/bindings.ts`（生成物，禁止手改）。
    前端一律走 `src/libs/commands` 链式 API，组件内禁止裸 `invoke`：
    - 带回落取值：`commands.getConfig().value(fallback)`
    - 按状态分支：`commands.getConfig().result()`
@@ -69,12 +69,12 @@
 | 国际化      | Paraglide（前端）+ rust-i18n（后端）                                                                                                                                      | `src/libs/i18n/messages/*.json` + `src-tauri/locales/*.yml`                                                                                         |
 | 后端框架    | Tauri v2 + Rust（edition 2024，工具链由 `rust-toolchain.toml` 锁定）                                                                                                      | `commands/` 薄封装（按调用域），`features/` 按业务类型组装完整业务，`cores/` 跨层共享能力                                                           |
 | 后端插件    | `opener` / `store` / `log` / `os` / `updater` / `autostart` / `window-state` / `system-fonts` / `single-instance` / `deep-link` / `clipboard-manager` / `global-shortcut` | `updater` / `autostart` / `window-state` / `single-instance` / `deep-link` / `global-shortcut` 仅桌面端（`global-shortcut` 仅 Rust 侧，无前端直调） |
-| 构建 / 质量 | TypeScript 严格模式 + `svelte-check`，ESLint + Prettier，vitest，pnpm                                                                                                     | Node `>= 24`，`pnpm-lock.yaml` 与 `Cargo.lock` 均需提交                                                                                             |
+| 构建 / 质量 | TypeScript 严格模式 + `svelte-check`，ESLint + Prettier，vitest，pnpm                                                                                                     | Node `>= 26`（精确版本见 `.node-version`），`pnpm-lock.yaml` 与 `Cargo.lock` 均需提交                                                               |
 | 部署        | GitHub Actions（`ci.yml` / `release.yml`）+ Tauri bundler                                                                                                                 | 三处版本号联动（见下文）                                                                                                                            |
 
 ## 快速开始
 
-环境要求：Node `>= 24`、`pnpm@12.18.0`、Rust 工具链以 `rust-toolchain.toml` 为准。
+环境要求：Node `>= 26`（精确版本见 `.node-version`）、pnpm 版本以 `package.json` 的 `packageManager` 为准、Rust 工具链以 `rust-toolchain.toml` 为准。
 
 ```bash
 pnpm install --frozen-lockfile   # 按锁文件安装（不要用 npm / yarn）
@@ -129,8 +129,8 @@ pnpm release         # bumpp 联动三处版本：package.json + tauri.conf.json
 ## 特殊流程
 
 **新增 / 修改命令：** 有对应业务时 `features/<name>.rs` 实现业务（在 `features/mod.rs` 声明
-`pub mod <name>;`），无对应业务直接调 `cores/` → `commands/<name>.rs` 薄封装（`CommandResult` + 双注解 +
-`collect_commands!`）→ `cargo test` 重生成 `bindings.ts` → 前端链式 API 调用 → 联调。
+`pub mod <name>;`），无对应业务直接调 `cores/` → `commands/<name>.rs` 薄封装（`CommandResult` +
+`#[tauri::command]` + `collect_commands!`）→ `cargo test` 重生成 `bindings.ts` → 前端链式 API 调用 → 联调。
 禁止手改 `bindings.ts`、禁止跳过重生成直接改前端。
 
 **改文案：** 前端改 `src/libs/i18n/messages/*.json` → `pnpm i18n:compile` → 用 `m.<键>()` 取值、
